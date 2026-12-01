@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tanker Record PDF Generator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand-mark">TR</div>
+    <div>
+      <h1>Tanker Record Generator</h1>
+      <p>Enter the details and generate your standard PDF record</p>
+    </div>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="alert" role="alert">
+          {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <form action="{{ url_for('generate') }}" method="POST" enctype="multipart/form-data" id="recordForm">
+      <section class="panel">
+        <div class="section-heading"><span>01</span><div><h2>Record information</h2><p>Date, day and fuel quantities</p></div></div>
+        <div class="form-grid">
+          <label>Date <input type="date" name="date" id="date" value="{{ today }}" required></label>
+          <label>Day <input type="text" name="day" id="day" value="{{ day }}" readonly></label>
+          <label>MS Quantity <input type="number" name="ms_quantity" step="any" min="0" placeholder="Enter MS quantity"></label>
+          <label>HSD Quantity <input type="number" name="hsd_quantity" step="any" min="0" placeholder="Enter HSD quantity"></label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading"><span>02</span><div><h2>Tanker and driver details</h2><p>Vehicle, driver and movement information</p></div></div>
+        <div class="form-grid">
+          <label>Tanker Lorry Number <input name="tanker_number" required placeholder="e.g. TN 00 AB 0000"></label>
+          <label>Tanker Lorry Name <input name="tanker_name" placeholder="Enter tanker name"></label>
+          <label>Driver Name <input name="driver_name" required placeholder="Enter driver name"></label>
+          <label>Driver Number <input type="tel" name="driver_number" placeholder="Enter contact number"></label>
+          <label>Invoice Number <input name="invoice_number" required placeholder="Enter invoice number"></label>
+          <label>Truck Depot Out-Time <input type="time" name="depot_out"></label>
+          <label>Truck Pump In-Time <input type="time" name="pump_in"></label>
+          <label>Truck Pump Out-Time <input type="time" name="pump_out"></label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading"><span>03</span><div><h2>MS density details</h2><p>Difference is calculated automatically as Load Density − Invoice Density</p></div></div>
+        <div class="form-grid three">
+          <label>MS Invoice Density <input type="number" name="ms_invoice_density" id="ms_invoice" step="any" placeholder="Enter value"></label>
+          <label>MS Load Density <input type="number" name="ms_load_density" id="ms_load" step="any" placeholder="Enter value"></label>
+          <label>Difference <input id="ms_difference" value="" readonly placeholder="Auto-calculated"></label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading"><span>04</span><div><h2>HSD density details</h2><p>Difference is calculated automatically as Load Density − Invoice Density</p></div></div>
+        <div class="form-grid three">
+          <label>HSD Invoice Density <input type="number" name="hsd_invoice_density" id="hsd_invoice" step="any" placeholder="Enter value"></label>
+          <label>HSD Load Density <input type="number" name="hsd_load_density" id="hsd_load" step="any" placeholder="Enter value"></label>
+          <label>Difference <input id="hsd_difference" value="" readonly placeholder="Auto-calculated"></label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading"><span>05</span><div><h2>Dip readings</h2><p>Opening and closing readings for each fuel</p></div></div>
+        <div class="dip-grid">
+          <div class="fuel-card">
+            <h3>MS</h3>
+            <label>Opening Dip <input name="ms_opening_dip" step="any" type="number" placeholder="Enter opening dip"></label>
+            <label>Closing Dip <input name="ms_closing_dip" step="any" type="number" placeholder="Enter closing dip"></label>
+          </div>
+          <div class="fuel-card">
+            <h3>HSD</h3>
+            <label>Opening Dip <input name="hsd_opening_dip" step="any" type="number" placeholder="Enter opening dip"></label>
+            <label>Closing Dip <input name="hsd_closing_dip" step="any" type="number" placeholder="Enter closing dip"></label>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading"><span>06</span><div><h2>Company logo</h2><p>Upload the actual logo to replace the placeholder in the PDF</p></div></div>
+        <label class="upload-box">
+          <input type="file" name="logo" id="logo" accept=".png,.jpg,.jpeg,image/png,image/jpeg">
+          <span class="upload-icon">↑</span>
+          <strong>Choose company logo</strong>
+          <small id="fileName">PNG or JPG/JPEG · Maximum 5 MB</small>
+        </label>
+      </section>
+
+      <div class="form-actions">
+        <button type="reset" class="button secondary">Clear form</button>
+        <button type="submit" class="button primary">Generate and download PDF <span>→</span></button>
+      </div>
+      <p class="privacy-note">The form is processed by this website to generate the PDF. This starter version does not save submitted records in a database.</p>
+    </form>
+  </main>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
